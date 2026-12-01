@@ -2,27 +2,30 @@ module switch_sync (
     input logic [15:0] switch,
     input logic clk, rst,
     output logic [3:0] swout, 
-    output logic swclk
+    output logic swvalid
 );
 
-logic ff1, ff2;
+logic [15:0] s1, s2, s3, fall;
 
-assign swout[0] = switch[1] | switch[3] | switch[5] | switch[7] | switch[9] | switch[11] | switch[13] | switch[15];
-assign swout[1] = switch[2] | switch[3] | switch[6] | switch[7] | switch[10] | switch[11] | switch[14] | switch[15];
-assign swout[2] = switch[4] | switch[5] | switch[6] | switch[7] | switch[12] | switch[13] | switch[14] | switch[15];
-assign swout[3] = switch[8] | switch[9] | switch[10] | switch[11] | switch[12] | switch[13] | switch[14] | switch[15];
+assign swout[0] = fall[1] | fall[3] | fall[5] | fall[7] | fall[9] | fall[11] | fall[13] | fall[15];
+assign swout[1] = fall[2] | fall[3] | fall[6] | fall[7] | fall[10] | fall[11] | fall[14] | fall[15];
+assign swout[2] = fall[4] | fall[5] | fall[6] | fall[7] | fall[12] | fall[13] | fall[14] | fall[15];
+assign swout[3] = fall[8] | fall[9] | fall[10] | fall[11] | fall[12] | fall[13] | fall[14] | fall[15];
 
 always_ff @ (posedge clk or posedge rst) begin
     if(rst) begin
-        ff1 <= 0;
-        ff2 <= 0;
+        s1 <= 0;
+        s2 <= 0;
+        s3 <= 0;
     end
     else begin
-        ff1 <= |switch;
-        ff2 <= ff1;
+        s1 <= switch;
+        s2 <= s1;
+        s3 <= s2;
     end
 end
 
-assign swclk = ff2;
+assign fall = s3 & ~s2;
+assign swvalid = (fall != 0) && ((fall & (fall - 1)) == 0);
 
 endmodule
